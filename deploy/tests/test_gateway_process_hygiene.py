@@ -56,5 +56,12 @@ class GatewayProcessHygieneTests(unittest.TestCase):
         self.assertNotEqual(self.run_healthcheck('{"database":"connected"}', wget_status=1), 0)
 
 
+class GatewaySecurityHeaderTests(unittest.TestCase):
+    def test_pages_cannot_be_framed_without_overriding_backend_policies(self):
+        text = (DEPLOY / "Caddyfile.public").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^\s*header \?X-Frame-Options DENY$")
+        self.assertRegex(text, r"(?m)^\s*header \?Content-Security-Policy \"frame-ancestors 'none'\"$")
+
+
 if __name__ == "__main__":
     unittest.main()

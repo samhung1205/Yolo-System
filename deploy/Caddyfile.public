@@ -19,6 +19,9 @@ https://{$YOLO_PUBLIC_IP} {
 	}
 	header >X-Content-Type-Options nosniff
 	header ?Referrer-Policy strict-origin-when-cross-origin
+	# Anti-clickjacking; `?` keeps stricter policies the backend already sets (e.g. /static).
+	header ?X-Frame-Options DENY
+	header ?Content-Security-Policy "frame-ancestors 'none'"
 	request_body {
 		max_size 1073741824
 	}

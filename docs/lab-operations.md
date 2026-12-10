@@ -22,6 +22,8 @@ Docker Snap 的 gateway 設定使用私人 `YOLO_GATEWAY_NNP=false` 相容例外
 
 gateway 以 `init: true` 執行（PID 1 為 tini，負責回收孤兒行程），健康檢查先讀完整回應再比對 `database=connected`，不要改回 `wget … | grep -q`：2026-12-10 曾因此在 caddy 下累積 17,365 個 `ssl_client` 殭屍行程，逼近容器行程上限。防呆測試在 `deploy/tests/test_gateway_process_hygiene.py`。日常可用 `ps -eo stat,comm | awk '$1~/^Z/' | sort | uniq -c` 確認沒有持續增加的殭屍。
 
+Caddyfile 對回應補上 `X-Frame-Options: DENY` 與 `Content-Security-Policy: frame-ancestors 'none'` 防止網站被嵌入其他頁面（點擊劫持）；使用 `?` 只在後端未自行設定時補上，不覆蓋 `/static` 較嚴格的 CSP。前端目前沒有使用 iframe，若日後需要嵌入同站頁面，改為 `SAMEORIGIN`／`'self'`。
+
 ## 狀態與啟停
 
 目前正式管理前綴始終使用兩個 Compose 檔及私人 image 參數：

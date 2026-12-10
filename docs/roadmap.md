@@ -31,11 +31,12 @@
 - [x] Ubuntu `de65239` 收尾已通過候選 image／GPU／影片、HTTPS 跨帳號／頭像／單圖／100 張批次／ZIP／影片／Desktop，以及既有資料與 Chat／Agent SSE；日誌已進入首份維運備份，證明前段驗收通過。
 - [x] Ubuntu 首份完整維運備份／SQL 與檔案隔離還原／服務恢復通過；每天 **23:30 Asia/Taipei** 的 timer 已啟用，保留最近 **7 份成功備份**，原始基準固定保留。成功報告：`/home/sam/.config/yolo-system/reports/finalize-20261021T033914Z.json`；新快照：`/var/lib/sam-yolo-backups/20261021T033914Z-65040ded`。
 - [x] 本次修正版交付來源 `dfa3341`；來源檔案、實際 image ID／模型 digest 與持久掛載記錄於私人快照 manifest／批次報告，啟停交接見維運手冊。MySQL restart policy 與 Ollama enabled／active 已由批次核對。
+- [x] 每日 timer 自動備份已實際運作：2026-12-10 在 Ubuntu 查核，2026-12-03 至 12-09 每天 23:30 Asia/Taipei 由 `sam-yolo-backup.timer` 觸發，保留 7 份快照，最近一次 service 結果 success（未逐份重做還原核對）。
 
 ### 後續交接與觀察（尚未完成）
 
-- [ ] 將新快照 `20261021T033914Z-65040ded` 與引用的 `images/`、`models/` 快取下載到 Mac，執行完整性核對；舊 Mac 副本與最初還原基準固定保留。
-- [ ] 觀察首次由 timer 自動觸發的 23:30 備份結果。手動初次備份已驗證，尚無首個定時執行回報。
+- [ ] 將最新快照（`20261021T033914Z-65040ded` 已依 7 份保留規則輪替刪除）與引用的 `images/`、`models/` 快取下載到 Mac，執行完整性核對；舊 Mac 副本與最初還原基準固定保留。
+- [ ] 將含防嵌入標頭的 Caddyfile（`deploy/Caddyfile.public`）部署到正式 gateway，並以公開 HTTPS 確認回應標頭。
 - [ ] 需要時手動執行 GitHub Actions 並補 run 結果；目前僅有 workflow 與本機 CI 等價驗證，沒有遠端成功 run 證據。
 
 不得把上述未驗證項目勾成完成。共享主機整機重開機、全新硬體災難復原、實際憑證續期週期與大規模併發尚未演練；不因一次批次成功就推論全部通過。現行日常操作見 [維運交接](lab-operations.md)。
