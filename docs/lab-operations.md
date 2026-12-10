@@ -20,6 +20,8 @@ Python 程式保留 sam 身分，需要 Docker 時先 `sudo -v`。不重啟共�
 
 Docker Snap 的 gateway 設定使用私人 `YOLO_GATEWAY_NNP=false` 相容例外；AppArmor enforce、seccomp、唯讀與唯一 NET_BIND_SERVICE 的 A/B 已通過。一般 Compose 預設仍為 NNP=true。不要直接刪除這個參數或改成 privileged／unconfined；背景見 [HTTPS 部署](lab-public-https.md)。
 
+gateway 以 `init: true` 執行（PID 1 為 tini，負責回收孤兒行程），健康檢查先讀完整回應再比對 `database=connected`，不要改回 `wget … | grep -q`：2026-12-10 曾因此在 caddy 下累積 17,365 個 `ssl_client` 殭屍行程，逼近容器行程上限。防呆測試在 `deploy/tests/test_gateway_process_hygiene.py`。日常可用 `ps -eo stat,comm | awk '$1~/^Z/' | sort | uniq -c` 確認沒有持續增加的殭屍。
+
 ## 狀態與啟停
 
 目前正式管理前綴始終使用兩個 Compose 檔及私人 image 參數：

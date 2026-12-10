@@ -13,6 +13,9 @@ RUN VITE_API_BASE_URL="" npm run build
 FROM ${CADDY_IMAGE}
 COPY --from=frontend /build/dist/ /srv/
 COPY deploy/Caddyfile.public /etc/caddy/Caddyfile
+# Read the whole response before matching: piping into `grep -q` let grep exit
+# early and orphaned wget's ssl_client child (zombies under caddy as PID 1).
 HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=3 \
-    CMD wget -q -O - "https://${YOLO_PUBLIC_IP}/api/health" | grep -q '"database":"connected"'
+    CMD body="$(wget -q -T 8 -O - "https://${YOLO_PUBLIC_IP}/api/health")" \
+        && case "$body" in *'"database":"connected"'*) exit 0 ;; *) exit 1 ;; esac
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
